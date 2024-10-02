@@ -1,52 +1,22 @@
 This Python project analyzes stock news articles to provide sentiment scores and categorization of financial reports. It automates the process of fetching news for a list of stock tickers, running sentiment analysis using a fine-tuned OpenAI model, and storing the results in a MySQL database for future analysis.   
 The approach is similar to the one described in [Sentiment-Enhanced Stock Price Prediction: A Novel Ensemble Model Approach](https://openreview.net/forum?id=FL1VmOgiO8) paper, however different data sources and different LLM model are used.  In addition, regression models are used to verify if sentiment scores computed in this method do have impact on stock prices.  
 ## Features
-* Stock News Fetching: The program uses the yfinance library to fetch news articles for a predefined set of stock tickers.
+* Stock News Fetching: The program uses the yfinance library to fetch news articles for a predefined set of stock tickers.  it converts timestamps to Eastern Standard Time (EST) for consistent time zone handling.  It also calculates the current trading date on the TSX exchange since the stocks we are interested in are traded on TSX. TSX holiday calendar is loaded at initialization.    
+The limitation of yfinance library is that it returns only the last 8 news.  To obtain larger data set one can switch to the RSS feed that allows to get latest 200 news.   
+Another limitation is that the retrieved news documents contain text from the first page only.  This could be enhanced by adding code to simulate clicking on “Story Continues” button.
 * Fine-Tuned Sentiment Analysis: Utilizes a fine-tuned OpenAI GPT model to analyze the sentiment of each news article and classify it as positive, neutral, or negative. The model has been fine-tuned on the FinancialPhraseBank-v1.0 dataset to specialize in financial sentiment analysis.
 * Financial Statement Detection: Distinguishes whether an article is a general news story or a financial statement (e.g., quarterly or annual reports).
 *Database Storage: Automatically inserts the sentiment analysis results, including sentiment score, article type, and comments, into a MySQL database.
 * Efficient Duplicate Checking: Ensures no duplicate articles are processed by checking if the article already exists in the database by its unique identifier (UUID).
-* Stock News Fetching: The program uses the yfinance library to fetch news articles for a predefined set of stock tickers.
-* Fine-Tuned Sentiment Analysis: Utilizes a fine-tuned OpenAI GPT model to analyze the sentiment of each news article and classify it as positive, neutral, or negative. The model has been fine-tuned on the FinancialPhraseBank-v1.0 dataset to specialize in financial sentiment analysis.
-* Financial Statement Detection: Distinguishes whether an article is a general news story or a financial statement (e.g., quarterly or annual reports).
-*Database Storage: Automatically inserts the sentiment analysis results, including sentiment score, article type, and comments, into a MySQL database.
-* Efficient Duplicate Checking: Ensures no duplicate articles are processed by checking if the article already exists in the database by its unique identifier (UUID).
-* Error Handling: Includes robust error handling for external API requests, database transactions, and article content loading.
-## Project Components
-1. News Fetching:
-* Uses the yfinance library to retrieve stock news for each ticker symbol.
-* Converts timestamps to Eastern Standard Time (EST) for consistent time zone handling.
-2. Fine-Tuned Sentiment Analysis:
-* Leverages a fine-tuned OpenAI GPT model to analyze sentiment based on a custom prompt.
-* Returns sentiment scores (positive, neutral, negative) and identifies financial statements from news articles.
-* Fine-tuned on FinancialPhraseBank-v1.0: The sentiment analysis model has been specifically trained to understand financial language using the [FinancialPhraseBank-v1.0 dataset](https://huggingface.co/datasets/takala/financial_phrasebank). This allows for more accurate financial sentiment analysis compared to a general-purpose model.  [FinancialPhraseBank-v1.0 dataset](https://huggingface.co/datasets/takala/financial_phrasebank)  has been used to train [FinBERT](https://huggingface.co/ProsusAI/finbert).  Fine tuned model was more accurate than standard OpenAI model – it’s covered in the analysis section.
-3. Database Operations:
-* Connects to a MySQL database to store the sentiment data.
-* Checks if an article exists before inserting, ensuring no duplicate entries.
-4. Modular Code:
-* The program is structured into modular functions for fetching news, processing sentiment, database operations, and error handling.  
+
 ## Fine-Tuning with FinancialPhraseBank
-Dataset: [FinancialPhraseBank-v1.0](https://huggingface.co/datasets/takala/financial_phrasebank)
+Dataset: [FinancialPhraseBank-v1.0](https://huggingface.co/datasets/takala/financial_phrasebank)  
+This dataset has been used to train [FinBERT](https://huggingface.co/ProsusAI/finbert).  Fine tuned model was more accurate than standard OpenAI model – it’s covered in the analysis section.
 The sentiment analysis model in this project has been fine-tuned using the FinancialPhraseBank-v1.0 dataset, a collection of financial phrases labeled with sentiment. The dataset provides a curated set of financial texts, making it an excellent resource for training models that handle sentiment analysis in the financial domain.
 *	Dataset Size: 4,845 phrases from financial news articles.
-*	Sentiment Labels:
-*		Positive =1
-*		Neutral  =0
-*		Negative =-1
-### Fine-Tuning Process:
-1.	Dataset Preparation: The dataset was split into training, validation, and test sets. The training set was used to fine-tune a pre-trained OpenAI GPT model, optimizing it to understand the nuances of financial language.
-2.	Training:
-o	gpt-4o-mini was fine-tuned using supervised learning, with the FinancialPhraseBank-v1.0 dataset acting as the primary labeled data.
-o	This training allows the model to distinguish between positive, neutral, and negative sentiment in financial contexts, making it more effective at analyzing stock news than a generic sentiment model.
-### Implementation:
-1. The program fetches news articles for a list of predefined stock tickers.  In our case stocks we are interested in are traded on TSX.
-The limitation of yfinance library is that it returns only the last 8 news.  To obtain larger data set one can switch to the RSS feed that allows to get latest 200 news.
-	Another limitation is that the retrieved news documents contain text from the first page only.  This could be enhanced by adding code to simulate clicking on “Story Continues” button.
-2. Each article is processed for sentiment analysis using the fine-tuned OpenAI GPT model.
-3. The results, including sentiment score, type (news or financial statement), and a brief comment, are stored in the MySQL database.
-yfinance library returns time in unix format.  Here time is converted to EST since the stocks we are interested in are from North American markets.  Also, the current trading date (stored as trading_dt) is calculated based on news timestamp (news_ts) and the TSX exchange closing time (4pm).  If e news is published after 4pm EST, trading date is the next trading day.  Next trading date is calculated using TSX trading calendar.  TSX holiday calendar is loaded at initialization.
-4. Duplicate articles are automatically skipped based on their UUIDs.
-5. Each execution logs the results and processes new articles efficiently.  
+*	Sentiment Labels: Positive, Neutral, Negative
+*	gpt-4o-mini was fine-tuned using supervised learning, with the FinancialPhraseBank-v1.0 dataset acting as the primary labeled data.
+
 # Stock News Sentiment Analyzer Test
 This Python script integrates stock price data with news sentiment analysis to explore the relationship between sentiment from news articles and stock price movements. It connects to a MySQL database to:
 1. Fetch stock price data for specific stock symbols.

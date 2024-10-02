@@ -1,14 +1,20 @@
 # Stock News Sentiment Analyzer
-This Python project analyzes stock news articles to provide sentiment scores and categorization of financial reports. It automates the process of fetching news for a list of stock tickers, running sentiment analysis using a fine-tuned OpenAI model, and storing the results in a MySQL database for future analysis. The approach is similar to the one described in [Sentiment-Enhanced Stock Price Prediction: A Novel Ensemble Model Approach](https://openreview.net/forum?id=FL1VmOgiO8) paper, however different data sources and different LLM model are used.  In addition, regression models are used to verify if sentiment scores computed in this method do have impact on stock prices.
-Features
-•	Stock News Fetching: The program uses the yfinance library to fetch news articles for a predefined set of stock tickers.
-•	Fine-Tuned Sentiment Analysis: Utilizes a fine-tuned OpenAI GPT model to analyze the sentiment of each news article and classify it as positive, neutral, or negative. The model has been fine-tuned on the FinancialPhraseBank-v1.0 dataset to specialize in financial sentiment analysis.
-•	Financial Statement Detection: Distinguishes whether an article is a general news story or a financial statement (e.g., quarterly or annual reports).
-•	Database Storage: Automatically inserts the sentiment analysis results, including sentiment score, article type, and comments, into a MySQL database.
-•	Efficient Duplicate Checking: Ensures no duplicate articles are processed by checking if the article already exists in the database by its unique identifier (UUID).
-•	Error Handling: Includes robust error handling for external API requests, database transactions, and article content loading.
+This Python project analyzes stock news articles to provide sentiment scores and categorization of financial reports. It automates the process of fetching news for a list of stock tickers, running sentiment analysis using a fine-tuned OpenAI model, and storing the results in a MySQL database for future analysis. 
+The approach is similar to the one described in [Sentiment-Enhanced Stock Price Prediction: A Novel Ensemble Model Approach](https://openreview.net/forum?id=FL1VmOgiO8) paper, however different data sources and different LLM model are used.  In addition, regression models are used to verify if sentiment scores computed in this method do have impact on stock prices.
+## Features
+*Stock News Fetching: The program uses the yfinance library to fetch news articles for a predefined set of stock tickers.
+*Fine-Tuned Sentiment Analysis: Utilizes a fine-tuned OpenAI GPT model to analyze the sentiment of each news article and classify it as positive, neutral, or negative. The model has been fine-tuned on the FinancialPhraseBank-v1.0 dataset to specialize in financial sentiment analysis.
+*Financial Statement Detection: Distinguishes whether an article is a general news story or a financial statement (e.g., quarterly or annual reports).
+*Database Storage: Automatically inserts the sentiment analysis results, including sentiment score, article type, and comments, into a MySQL database.
+*Efficient Duplicate Checking: Ensures no duplicate articles are processed by checking if the article already exists in the database by its unique identifier (UUID).
+*Stock News Fetching: The program uses the yfinance library to fetch news articles for a predefined set of stock tickers.
+*Fine-Tuned Sentiment Analysis: Utilizes a fine-tuned OpenAI GPT model to analyze the sentiment of each news article and classify it as positive, neutral, or negative. The model has been fine-tuned on the FinancialPhraseBank-v1.0 dataset to specialize in financial sentiment analysis.
+*Financial Statement Detection: Distinguishes whether an article is a general news story or a financial statement (e.g., quarterly or annual reports).
+*Database Storage: Automatically inserts the sentiment analysis results, including sentiment score, article type, and comments, into a MySQL database.
+*Efficient Duplicate Checking: Ensures no duplicate articles are processed by checking if the article already exists in the database by its unique identifier (UUID).
+*Error Handling: Includes robust error handling for external API requests, database transactions, and article content loading.
 ## Project Components
-1.	News Fetching:
+1.News Fetching:
 o	Uses the yfinance library to retrieve stock news for each ticker symbol.
 o	Converts timestamps to Eastern Standard Time (EST) for consistent time zone handling.
 2.	Fine-Tuned Sentiment Analysis:

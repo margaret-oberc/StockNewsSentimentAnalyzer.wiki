@@ -4,11 +4,10 @@ The approach is similar to the one described in [Sentiment-Enhanced Stock Price 
 * Stock News Fetching: The program uses the yfinance library to fetch news articles for a predefined set of stock tickers.  it converts timestamps to Eastern Standard Time (EST) for consistent time zone handling.  It also calculates the current trading date on the TSX exchange since the stocks we are interested in are traded on TSX. TSX holiday calendar is loaded at initialization.    
 The limitation of yfinance library is that it returns only the last 8 news.  To obtain larger data set one can switch to the RSS feed that allows to get latest 200 news.   
 Another limitation is that the retrieved news documents contain text from the first page only.  This could be enhanced by adding code to simulate clicking on “Story Continues” button.
-* Fine-Tuned Sentiment Analysis: Utilizes a fine-tuned OpenAI GPT model to analyze the sentiment of each news article and classify it as positive, neutral, or negative. The model has been fine-tuned on the FinancialPhraseBank-v1.0 dataset to specialize in financial sentiment analysis.
+* Fine-Tuned Sentiment Analysis: Utilizes a fine-tuned OpenAI GPT model to analyze the sentiment of each news article and classify it as positive, neutral, or negative. The model has been fine-tuned on the [FinancialPhraseBank-v1.0](https://huggingface.co/datasets/takala/financial_phrasebank)  dataset to specialize in financial sentiment analysis.
 * Financial Statement Detection: Distinguishes whether an article is a general news story or a financial statement (e.g., quarterly or annual reports).
-*Database Storage: Automatically inserts the sentiment analysis results, including sentiment score, article type, and comments, into a MySQL database.
+* Database Storage: Automatically inserts the sentiment analysis results, including sentiment score, article type, and comments, into a MySQL database.
 * Efficient Duplicate Checking: Ensures no duplicate articles are processed by checking if the article already exists in the database by its unique identifier (UUID).
-
 ## Fine-Tuning with FinancialPhraseBank
 Dataset: [FinancialPhraseBank-v1.0](https://huggingface.co/datasets/takala/financial_phrasebank)  
 This dataset has been used to train [FinBERT](https://huggingface.co/ProsusAI/finbert).  Fine tuned model was more accurate than standard OpenAI model – it’s covered in the analysis section.
@@ -27,20 +26,17 @@ Prerequisite – load stock prices to the stock_price table.  Utility load_stock
 	News of type ‘financial statement’  and news with neutral rating are filtered out.  LLM was not very effective evaluating financial reports for stock price impact.  Our news source usually contains financial report analysis which is easier for LLM to evaluate.
 3. Calculate price changes over a given time period by analyzing adjusted closing prices.
 Price change was calculated as percentage change over the previous closing price:
- 
-![image](https://github.com/user-attachments/assets/2b41b04b-b00a-4741-8703-ff93ca29b0c2)
+![image](https://github.com/user-attachments/assets/de42a64f-4a07-437f-99de-e0aa57ddf399)
 
 The same way market return was computed using S&P/TSX Composite index (^GSPTSE).
 4. Compare stock price movements with the sentiment scores to identify correlations or trends.
 Ordinary Least Squared regression mode was fitted:
  
 ![image](https://github.com/user-attachments/assets/12a61f8a-d3e5-4b4c-a07b-0f3cdab60009)
-
 Each stock was analyzed separately.  Overall regression fit was not very good, but the objective is not to predict priced but evaluate if sentiment scores contribute to price movements.
 Here the news for the last year were used, usually about 100 records per stock.  Example of regression analysis for BMO:
                                  
 ![image](https://github.com/user-attachments/assets/1d74e85d-4745-4a84-b986-2d592583508a)
-
 
 Please note for BMO stock min_score is statistically significant (p-value is less than 0.05). For each day with a negative news, the price change is expected to decrease by 0.775, holding other variables constant.
 It’s interesting that negative news tends to have more significance on stock prices. The same was observed for other stocks.

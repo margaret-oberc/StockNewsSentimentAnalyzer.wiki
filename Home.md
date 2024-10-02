@@ -61,6 +61,8 @@ The same way market return was computed using S&P/TSX Composite index (^GSPTSE).
 4.	Compare stock price movements with the sentiment scores to identify correlations or trends.
 Ordinary Least Squared regression mode was fitted:
  
+![image](https://github.com/user-attachments/assets/12a61f8a-d3e5-4b4c-a07b-0f3cdab60009)
+
 Each stock was analyzed separately.  Overall regression fit was not very good, but the objective is not to predict priced but evaluate if sentiment scores contribute to price movements.
 Here the news for the last year were used, usually about 100 records per stock.  Example of regression analysis for BMO:
                                  OLS Regression Results
@@ -73,6 +75,7 @@ Model:                            OLS   Adj. R-squared (uncentered):            
 min_score            0.7750      0.288      2.689      0.009       0.201       1.349
 max_score            0.2909      0.198      1.466      0.147      -0.104       0.686
 tsx_price_change     1.3710      0.219      6.266      0.000       0.935       1.807
+
 
 Please note for BMO stock min_score is statistically significant (p-value is less than 0.05). For each day with a negative news, the price change is expected to decrease by 0.775, holding other variables constant.
 It’s interesting that negative news tends to have more significance on stock prices. The same was observed for other stocks.

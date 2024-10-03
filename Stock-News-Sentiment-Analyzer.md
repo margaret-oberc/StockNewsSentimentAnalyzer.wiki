@@ -16,7 +16,7 @@ The sentiment analysis model in this project has been fine-tuned using the Finan
 *	Sentiment Labels: Positive, Neutral, Negative
 *	gpt-4o-mini was fine-tuned using supervised learning, with the FinancialPhraseBank-v1.0 dataset acting as the primary labeled data.
 
-# Stock News Sentiment Analyzer Test
+## Stock News Sentiment Analyzer Test
 This Python script integrates stock price data with news sentiment analysis to explore the relationship between sentiment from news articles and stock price movements. It connects to a MySQL database to:
 1. Fetch stock price data for specific stock symbols.
 Prerequisite – load stock prices to the stock_price table.  Utility load_stock_prices.py.
